@@ -63,9 +63,8 @@ function auth_outage_bootstrap_callback() {
     require_once(__DIR__ . '/lib.php');
     $file = auth_outage_get_climaintenance_resource_file($_GET['file']);
     if (is_null($file)) {
-        // @codingStandardsIgnoreStart
-        error_log('Invalid file: '.$_GET['file']);
-        // @codingStandardsIgnoreEnd
+        // phpcs:ignore moodle.PHP.ForbiddenFunctions.FoundWithAlternative
+        error_log('Invalid file: ' . $_GET['file']);
         http_response_code(404);
         die('File not found.');
     }
@@ -78,9 +77,8 @@ function auth_outage_bootstrap_callback() {
     exit(0);
 }
 
-// @codingStandardsIgnoreStart
-require_once(__DIR__.'/../../config.php');
-// @codingStandardsIgnoreEnd
+// phpcs:ignore moodle.Files.RequireLogin.Missing
+require_once(__DIR__ . '/../../config.php');
 
 // We should never reach here if config.php and auth/outage/bootstrap.php intercepted it correctly.
 // If config.php did not execute the callback function we can use the debugging function here.

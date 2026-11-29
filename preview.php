@@ -28,10 +28,8 @@
 use auth_outage\dml\outagedb;
 use auth_outage\local\controllers\maintenance_static_page;
 
-// @codingStandardsIgnoreStart
-require_once(__DIR__.'/../../config.php');
+require_once(__DIR__ . '/../../config.php');
 require_once($CFG->libdir . '/adminlib.php');
-// @codingStandardsIgnoreEnd
 
 admin_externalpage_setup('auth_outage_manage');
 

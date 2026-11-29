@@ -230,6 +230,7 @@ class outagelib {
         self::$injectcalled = true;
 
         // Do not inject into admin/settings.php.
+        // phpcs:ignore moodle.Deprecations.DeprecatedCFGProperties.DeprecatedCFGProperty
         if ($_SERVER['SCRIPT_NAME'] == '/' . $CFG->admin . '/settings.php') {
             if (optional_param('section', '', PARAM_RAW) === 'additionalhtml') {
                 return false;

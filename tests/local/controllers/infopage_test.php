@@ -95,6 +95,37 @@ final class infopage_test extends \auth_outage\base_testcase {
     }
 
     /**
+     * Checks the output of the info page for admin users.
+     */
+    public function test_output_as_admin_contains_preview_links(): void {
+        self::setAdminUser();
+
+        $outage = $this->get_dummy_outage();
+
+        $info = new infopage(['outage' => $outage]);
+        $output = $info->get_output();
+
+        self::assertStringContainsString('auth_outage_info_adminlinks', $output);
+        self::assertStringContainsString(get_string('infostaticpage', 'auth_outage'), $output);
+    }
+
+    /**
+     * Checks the output of the info page has admin action URLs.
+     */
+    public function test_output_as_admin_contains_admin_action_urls(): void {
+        self::setAdminUser();
+
+        $outage = $this->get_dummy_outage();
+
+        $info = new infopage(['outage' => $outage]);
+        $output = $info->get_output();
+
+        self::assertStringContainsString('/auth/outage/info.php?id=1', $output);
+        self::assertStringContainsString('/auth/outage/preview.php?id=1', $output);
+        self::assertStringContainsString('/auth/outage/edit.php?edit=1', $output);
+    }
+
+    /**
      * Checks the output of the info page.
      */
     public function test_output_without_permission(): void {

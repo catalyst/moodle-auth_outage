@@ -22,6 +22,7 @@ use coding_exception;
 use curl;
 use Exception;
 use file_exception;
+use html_writer;
 use invalid_parameter_exception;
 use stdClass;
 

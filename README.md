@@ -31,15 +31,6 @@ and testers letting them know what is about to happen and why.
 
 ![image](https://user-images.githubusercontent.com/187449/149717343-1d2c5237-dbc6-4d2a-a08c-2bdb343e87d2.png)
 
-Moodle Requirements
--------------------
-
-This plugin will work out-of-the-box with Moodle 3.0 and Moodle 3.1.
-
-If you have an older version of Moodle you can still make it work but you will
-need to manually add one extra plugin, please check:
-* https://github.com/catalyst/moodle-local_outage
-
 Moodle supported branches
 --------
 | Version        | Branch              | PHP  |
@@ -77,7 +68,7 @@ Moodle plugin directory, or you can use git to clone it into your source:
 
     Or install via the Moodle plugin directory:
     
-     https://moodle.org/plugins/auth_outage
+     https://marketplace.moodle.com/plugins/auth_outage
 
 2. Then run the Moodle upgrade
 
@@ -88,13 +79,13 @@ https://github.com/catalyst/moodle-auth_outage/issues
 3. Go to `Dashboard ► Site administration ► Plugins ► Authentication ► Manage authentication`,
 enable the `Outage manager` plugin and place it on the top.
 
-4. If you need to use the IP Blocking, please add the following lines into your `config.php`
-before the `require('/lib/setup.php')` call:
+4. Add the following lines into your `config.php`
+before the `require('/lib/setup.php')` call. This is required for IP and access key blocking to work:
 
 ```
 // Insert this after $CFG->dataroot is defined.
-if (file_exists(__DIR__.'/auth/outage/bootstrap.php')) {
-    require(__DIR__.'/auth/outage/bootstrap.php');
+if (file_exists(__DIR__.'/public/auth/outage/bootstrap.php')) {
+    require(__DIR__.'/public/auth/outage/bootstrap.php');
 }
 ```
 

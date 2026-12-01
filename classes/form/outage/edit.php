@@ -85,9 +85,18 @@ class edit extends moodleform {
         $mform->disabledIf('accesskey', 'useaccesskey');
         $mform->addHelpButton('accesskey', 'accesskey', 'auth_outage');
 
-        $mform->addElement('text', 'metadata', get_string('metadata', 'auth_outage'));
+        $mform->addElement('text', 'metadata', get_string('metadata', 'auth_outage'), ['size' => 80]);
         $mform->setType('metadata', PARAM_TEXT);
         $mform->addHelpButton('metadata', 'metadata', 'auth_outage');
+        $metadataregex = trim((string)get_config('auth_outage', 'metadata_regex'));
+        if ($metadataregex !== '') {
+            $mform->addElement(
+                'static',
+                'metadatapattern',
+                '',
+                get_string('metadatapatternhint', 'auth_outage', s($metadataregex))
+            );
+        }
 
         $this->add_action_buttons();
     }
@@ -115,6 +124,13 @@ class edit extends moodleform {
         }
         if ($titlelen > self::TITLE_MAX_CHARS) {
             $errors['title'] = get_string('titleerrortoolong', 'auth_outage', self::TITLE_MAX_CHARS);
+        }
+
+        $metadataregex = trim((string)get_config('auth_outage', 'metadata_regex'));
+        $metadata = trim($data['metadata'] ?? '');
+        $pattern = \auth_outage\admin\setting_regex::to_pattern($metadataregex);
+        if ($metadataregex !== '' && $metadata !== '' && !preg_match($pattern, $metadata)) {
+            $errors['metadata'] = get_string('metadataerrorinvalid', 'auth_outage', $metadataregex);
         }
 
         return $errors;
@@ -153,9 +169,6 @@ class edit extends moodleform {
      * @throws coding_exception
      */
     public function set_data($outage) {
-        global $OUTPUT, $CFG;
-        $mform = $this->_form;
-
         // Cannot change method signature, check type.
         if ($outage instanceof outage) {
             $this->_form->setDefaults([
@@ -169,25 +182,6 @@ class edit extends moodleform {
                 'useaccesskey' => !empty($outage->accesskey),
                 'metadata' => $outage->metadata,
             ]);
-
-            // If the default_autostart is configured in config, then force autostart to be the default value.
-            if (
-                array_key_exists('auth_outage', $CFG->forced_plugin_settings)
-                && array_key_exists('default_autostart', $CFG->forced_plugin_settings['auth_outage'])
-            ) {
-                $this->_form->setDefaults([
-                    'autostart' => $CFG->forced_plugin_settings['auth_outage']['default_autostart'],
-                ]);
-                $mform->freeze('autostart');
-            }
-
-            if (!empty($outage->id) && $outage->autostart && $outage->starttime < time() && $outage->stoptime > time()) {
-                $warning = $mform->getElement('warningreenablemaintenancemode');
-                $warning->setValue($OUTPUT->notification(
-                    get_string('warningreenablemaintenancemode', 'auth_outage'),
-                    'notifywarning'
-                ));
-            }
         } else {
             throw new coding_exception('$outage must be an outage object.', $outage);
         }

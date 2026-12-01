@@ -65,7 +65,10 @@ class outagelib {
         } else {
             $mime = '';
         }
-        return compact('contents', 'mime');
+        $headers = array_change_key_case($curl->getResponse(), CASE_LOWER);
+        $cachecontrol = (string) ($headers['cache-control'] ?? '');
+        $expires = (string) ($headers['expires'] ?? '');
+        return compact('contents', 'mime', 'cachecontrol', 'expires');
     }
 
     /**
@@ -186,10 +189,11 @@ class outagelib {
      * Executed when outages are modified (created, updated or deleted).
      *
      * @param bool $reenablemaint should we re-enable maintenance mode for ongoing outage
+     * @param callable|null $progress Called with (string $url, int $done, int $total) before each file is pre-baked.
      * @throws coding_exception
      * @throws file_exception
      */
-    public static function prepare_next_outage($reenablemaint = false) {
+    public static function prepare_next_outage($reenablemaint = false, $progress = null) {
         // If there is an ongoing outage, prepare it instead.
         $outage = outagedb::get_ongoing();
         if (is_null($outage)) {
@@ -199,7 +203,7 @@ class outagelib {
         // Set json formatted outage string to cache.
         set_config('auth_outage_active_outage', (string)$outage);
 
-        maintenance_static_page::create_from_outage($outage)->generate();
+        maintenance_static_page::create_from_outage($outage)->generate($progress);
         self::update_climaintenance_code($outage);
     }
 
@@ -227,6 +231,7 @@ class outagelib {
         self::$injectcalled = true;
 
         // Do not inject into admin/settings.php.
+        // phpcs:ignore moodle.Deprecations.DeprecatedCFGProperties.DeprecatedCFGProperty
         if ($_SERVER['SCRIPT_NAME'] == '/' . $CFG->admin . '/settings.php') {
             if (optional_param('section', '', PARAM_RAW) === 'additionalhtml') {
                 return false;
@@ -417,14 +422,11 @@ EOT;
      * @return string
      */
     public static function generate_plugin_configuration_warning() {
-        global $CFG, $OUTPUT, $PAGE;
+        global $CFG, $PAGE;
 
         $message = [];
 
-        if (
-            trim(self::get_config()->allowedips) != ''
-                && (!isset($CFG->auth_outage_bootstrap_loaded) || !$CFG->auth_outage_bootstrap_loaded)
-        ) {
+        if (empty($CFG->auth_outage_bootstrap_loaded)) {
             $message[] = get_string('configurationwarning', 'auth_outage');
         }
 
@@ -445,7 +447,8 @@ EOT;
         if (CLI_SCRIPT) {
             $message = html_to_text(implode("; ", $message));
         } else {
-            $message = $OUTPUT->notification(implode("<br />", $message), 'notifyerror');
+            // Avoid $OUTPUT: this runs while the admin tree is built and rendering can rebuild the tree.
+            $message = html_writer::div(implode('<br />', $message), 'alert alert-danger', ['role' => 'alert']);
         }
 
         return $message;

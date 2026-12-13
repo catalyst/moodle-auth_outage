@@ -17,6 +17,9 @@
 namespace auth_outage\local;
 
 use auth_outage\dml\outagedb;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 
 defined('MOODLE_INTERNAL') || die();
 global $CFG;
@@ -30,8 +33,8 @@ require_once(__DIR__ . '/../base_testcase.php');
  * @author      Daniel Thee Roperto <daniel.roperto@catalyst-au.net>
  * @copyright   2016 Catalyst IT
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \auth_outage\local\outagelib
  */
+#[CoversClass(outagelib::class)]
 final class outagelib_test extends \auth_outage\base_testcase {
     /**
      * Check outagelib::inject() works as expected.
@@ -348,8 +351,8 @@ EOT;
      * Test create maintenance php code without age
      *
      * @param string $configkey The key of the config.
-     * @dataProvider createmaintenancephpcode_withoutage_provider
      */
+    #[DataProvider('createmaintenancephpcode_withoutage_provider')]
     public function test_createmaintenancephpcode_withoutage($configkey): void {
         global $CFG;
         $this->resetAfterTest(true);
@@ -665,12 +668,11 @@ EOT;
      * @param string|null $accesskeytouse access key to pass in as fake url params - null to not set
      * @param array $expectedoutputs expected output strings, if empty will test that the output was also empty.
      *
-     * @dataProvider evaluation_maintenancepage_provider
-     *
      * We need this because we modify the request headers,
      * see https://github.com/sebastianbergmann/phpunit/issues/720#issuecomment-10421092
-     * @runInSeparateProcess
      */
+    #[DataProvider('evaluation_maintenancepage_provider')]
+    #[RunInSeparateProcess]
     public function test_evaluation_maintenancepage(
         ?string $allowedips,
         ?string $iptouse,

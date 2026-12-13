@@ -26,6 +26,7 @@
 namespace auth_outage\calendar;
 
 use auth_outage\local\outage;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * calendar_test test class.
@@ -37,8 +38,8 @@ use auth_outage\local\outage;
  * @author          Daniel Thee Roperto <daniel.roperto@catalyst-au.net>
  * @copyright       Catalyst IT
  * @license         http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers          \auth_outage\calendar\calendar
  */
+#[CoversClass(calendar::class)]
 final class calendar_test extends \advanced_testcase {
     /**
      * @var outage|null The calendar entry owner.

@@ -25,6 +25,8 @@
 
 namespace auth_outage\local\cli;
 
+use PHPUnit\Framework\Attributes\CoversClass;
+
 defined('MOODLE_INTERNAL') || die();
 require_once(__DIR__ . '/cli_testcase.php');
 
@@ -35,8 +37,8 @@ require_once(__DIR__ . '/cli_testcase.php');
  * @author     Daniel Thee Roperto <daniel.roperto@catalyst-au.net>
  * @copyright  2016 Catalyst IT
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers      \auth_outage\local\cli\create
  */
+#[CoversClass(create::class)]
 final class cli_test extends cli_testcase {
     /**
      * Tests providing an unknown parameter.

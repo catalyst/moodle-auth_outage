@@ -27,6 +27,8 @@ namespace auth_outage\local\controllers;
 
 use auth_outage\task\update_static_page;
 use DOMDocument;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 defined('MOODLE_INTERNAL') || die();
 require_once(__DIR__ . '/../../base_testcase.php');
@@ -38,8 +40,8 @@ require_once(__DIR__ . '/../../base_testcase.php');
  * @author     Daniel Thee Roperto <daniel.roperto@catalyst-au.net>
  * @copyright  2016 Catalyst IT
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \auth_outage\local\controllers\maintenance_static_page_generator
  */
+#[CoversClass(maintenance_static_page_generator::class)]
 final class maintenance_static_page_test extends \auth_outage\base_testcase {
     /**
      * Test template file.
@@ -227,11 +229,11 @@ final class maintenance_static_page_test extends \auth_outage\base_testcase {
     /**
      * Tests update_inline_background_images() method to update the background images.
      *
-     * @dataProvider update_inline_background_images_provider
      * @param string $stylecontent Content of the style to test
      * @param bool $rewrite Flag if URL should be rewritten
      * @throws coding_exception
      */
+    #[DataProvider('update_inline_background_images_provider')]
     public function test_update_inline_background_images($stylecontent, $rewrite): void {
         global $CFG;
         $this->resetAfterTest(true);
@@ -394,10 +396,10 @@ final class maintenance_static_page_test extends \auth_outage\base_testcase {
 
     /**
      * Test if it is url
-     * @dataProvider is_url_dataprovider
      * @param string $result expected result
      * @param string $url url to be checked
      */
+    #[DataProvider('is_url_dataprovider')]
     public function test_is_url($result, $url): void {
         self::assertEquals($result, maintenance_static_page_io::is_url($url));
     }
@@ -590,11 +592,11 @@ final class maintenance_static_page_test extends \auth_outage\base_testcase {
     /**
      * Tests get_urls_from_stylesheet() method to get all appropriate URLS from the file.
      *
-     * @dataProvider get_urls_from_stylesheet_provider
      * @param string $filecontent Content of the file
      * @param int $count Expected quantity of found URLs
      * @throws coding_exception
      */
+    #[DataProvider('get_urls_from_stylesheet_provider')]
     public function test_get_urls_from_stylesheet($filecontent, $count): void {
         $this->resetAfterTest(true);
         $generator = new maintenance_static_page_generator(new DOMDocument(), new maintenance_static_page_io());

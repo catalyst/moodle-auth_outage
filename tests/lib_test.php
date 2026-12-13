@@ -16,6 +16,8 @@
 
 namespace auth_outage;
 
+use PHPUnit\Framework\Attributes\CoversFunction;
+
 defined('MOODLE_INTERNAL') || die();
 require_once(__DIR__ . '/base_testcase.php');
 require_once(__DIR__ . '/../lib.php');
@@ -27,8 +29,8 @@ require_once(__DIR__ . '/../lib.php');
  * @author     Daniel Thee Roperto <daniel.roperto@catalyst-au.net>
  * @copyright  2017 Catalyst IT
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     ::auth_outage_get_climaintenance_resource_file
  */
+#[CoversFunction('auth_outage_get_climaintenance_resource_file')]
 final class lib_test extends base_testcase {
     /**
      * Test this plugin gets climaintenance resource file.
